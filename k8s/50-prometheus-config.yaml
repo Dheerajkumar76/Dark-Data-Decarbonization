@@ -1,0 +1,183 @@
+# Prometheus Configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: dark-data
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: []
+
+    rule_files:
+      - /etc/prometheus/alerting_rules.yml
+
+    scrape_configs:
+      # Prometheus self-monitoring
+      - job_name: 'prometheus'
+        static_configs:
+          - targets: ['localhost:9090']
+
+      # Inference Service
+      - job_name: 'inference-service'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - dark-data
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: inference-service
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            regex: "true"
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port]
+            target_label: __address__
+            regex: (.+)
+            replacement: ${1}:8000
+
+      # PSO Optimizer
+      - job_name: 'pso-optimizer'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - dark-data
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: pso-optimizer
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: ${1}:8001
+
+      # ACO Optimizer
+      - job_name: 'aco-optimizer'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - dark-data
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: aco-optimizer
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: ${1}:8002
+
+      # ARAS Optimizer
+      - job_name: 'aras-optimizer'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - dark-data
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: aras-optimizer
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: ${1}:8003
+
+      # Carbon Optimizer
+      - job_name: 'carbon-optimizer'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - dark-data
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: carbon-optimizer
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: ${1}:8004
+
+      # Calculators Service
+      - job_name: 'calculators'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - dark-data
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: calculators
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: ${1}:9090
+
+      # Dashboard
+      - job_name: 'dashboard'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - dark-data
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: dashboard
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: ${1}:5000
+
+  alerting_rules.yml: |
+    groups:
+      - name: dark-data-alerts
+        rules:
+          - alert: HighDarkDataDetected
+            expr: dark_data_detected_total > 1000
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High dark data detected"
+              description: "More than 1000 dark volumes detected"
+
+          - alert: OptimizationFailed
+            expr: optimization_errors_total > 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Optimization job failed"
+              description: "Optimization algorithm encountered errors"
+
+          - alert: HighCarbonIntensity
+            expr: carbon_intensity_gco2_kwh > 500
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High grid carbon intensity"
+              description: "Grid carbon intensity is above 500 gCO2/kWh - defer migrations"
+
+          - alert: InferenceLatencyHigh
+            expr: histogram_quantile(0.95, rate(inference_latency_seconds_bucket[5m])) > 5
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High inference latency"
+              description: "P95 inference latency exceeds 5 seconds"
+
+          - alert: ServiceDown
+            expr: up == 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Service is down"
+              description: "{{ $labels.job }} service is not responding"

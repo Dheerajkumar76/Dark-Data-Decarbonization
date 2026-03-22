@@ -1,0 +1,21 @@
+[
+  "capacity_gb",
+  "utilization_pct",
+  "wasted_capacity_gb",
+  "avg_read_iops",
+  "std_read_iops",
+  "max_read_iops",
+  "avg_write_iops",
+  "std_write_iops",
+  "max_write_iops",
+  "total_iops",
+  "avg_read_bw_kbps",
+  "avg_write_bw_kbps",
+  "total_bandwidth_kbps",
+  "zero_activity_pct",
+  "activity_variance",
+  "disk_type",
+  "vm_cpu",
+  "vm_memory_gb",
+  "iops_per_gb"
+]

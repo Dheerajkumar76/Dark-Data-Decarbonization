@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dark-data-config
+  namespace: dark-data
+data:
+  # Model configuration
+  MODEL_TYPE: "ml"
+  USE_DETECTED: "true"
+  
+  # Region configuration
+  SOURCE_REGION: "us-east-1"
+  
+  # PSO configuration
+  PSO_PARTICLES: "30"
+  PSO_ITERATIONS: "100"
+  
+  # ACO configuration
+  ACO_ANTS: "20"
+  ACO_ITERATIONS: "50"
+  
+  # ARAS weights
+  ARAS_ENERGY_WEIGHT: "0.25"
+  ARAS_COST_WEIGHT: "0.20"
+  ARAS_CARBON_WEIGHT: "0.25"
+  ARAS_PERFORMANCE_WEIGHT: "0.10"
+  ARAS_STORAGE_WEIGHT: "0.20"
+  
+  # Carbon calculator
+  CARBON_INTENSITY_DEFAULT: "0.475"

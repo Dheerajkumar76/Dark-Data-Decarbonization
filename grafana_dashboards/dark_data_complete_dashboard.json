@@ -1,0 +1,183 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 100,
+      "panels": [],
+      "title": " Overview",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"fixedColor": "#E02F44", "mode": "fixed"}, "mappings": [], "unit": "short"}},
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 1},
+      "id": 1,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": "Prometheus", "expr": "sum(dark_data_detected_total)", "refId": "A"}],
+      "title": " Dark Data Detected",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"fixedColor": "#3274D9", "mode": "fixed"}, "mappings": [], "unit": "decgbytes"}},
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 1},
+      "id": 2,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": "Prometheus", "expr": "sum(storage_saved_gb)", "refId": "A"}],
+      "title": " Storage Saved",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "#E02F44", "value": null}, {"color": "#FADE2A", "value": 0.8}, {"color": "#73BF69", "value": 0.95}]}, "unit": "percentunit"}},
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 1},
+      "id": 3,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": "Prometheus", "expr": "max(model_accuracy{model_type=\"ml\"})", "refId": "A"}],
+      "title": " ML Model Accuracy",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "#E02F44", "value": null}, {"color": "#FADE2A", "value": 0.9}, {"color": "#73BF69", "value": 0.98}]}, "unit": "percentunit"}},
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 1},
+      "id": 4,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": "Prometheus", "expr": "max(model_accuracy{model_type=\"rule\"})", "refId": "A"}],
+      "title": " Rule Model Accuracy",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
+      "id": 101,
+      "panels": [],
+      "title": " Energy & Cost Savings",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "unit": "kwatth"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+      "id": 5,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(energy_saved_kwh{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(energy_saved_kwh{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(energy_saved_kwh{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(energy_saved_kwh{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " Energy Saved (kWh/year)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "unit": "currencyUSD"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+      "id": 6,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(cost_saved_usd{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(cost_saved_usd{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(cost_saved_usd{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(cost_saved_usd{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " Cost Saved (USD/year)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 14},
+      "id": 102,
+      "panels": [],
+      "title": " Carbon & Storage",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "unit": "massg"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 15},
+      "id": 7,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(co2_saved_kg{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(co2_saved_kg{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(co2_saved_kg{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(co2_saved_kg{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " CO2 Saved (kg/year)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "unit": "decgbytes"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 15},
+      "id": 8,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(storage_saved_gb{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(storage_saved_gb{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(storage_saved_gb{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(storage_saved_gb{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " Storage Saved (GB)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 23},
+      "id": 103,
+      "panels": [],
+      "title": " Optimization Score & Execution Time",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "max": 1, "min": 0, "unit": "percentunit"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "id": 9,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(optimization_score{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(optimization_score{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(optimization_score{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(optimization_score{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " Optimization Score (0-100%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "unit": "s"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+      "id": 10,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(execution_time_seconds{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(execution_time_seconds{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(execution_time_seconds{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(execution_time_seconds{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " Execution Time (seconds)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 32},
+      "id": 104,
+      "panels": [],
+      "title": " CPU & Memory Utilization",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "max": 100, "min": 0, "unit": "percent"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 33},
+      "id": 11,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(cpu_utilization{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(cpu_utilization{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(cpu_utilization{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(cpu_utilization{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " CPU Utilization (%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 20, "gradientMode": "opacity", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "lineInterpolation": "smooth", "lineWidth": 3, "pointSize": 8, "scaleDistribution": {"type": "linear"}, "showPoints": "always", "spanNulls": true, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "max": 100, "min": 0, "unit": "percent"}, "overrides": [{"matcher": {"id": "byName", "options": "PSO"}, "properties": [{"id": "color", "value": {"fixedColor": "#E02F44", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ACO"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF9830", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "ARAS"}, "properties": [{"id": "color", "value": {"fixedColor": "#3274D9", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "CARBON"}, "properties": [{"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 33},
+      "id": 12,
+      "options": {"legend": {"calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": "Prometheus", "expr": "max(memory_utilization{algorithm=\"PSO\"})", "legendFormat": "PSO", "refId": "A"}, {"datasource": "Prometheus", "expr": "max(memory_utilization{algorithm=\"ACO\"})", "legendFormat": "ACO", "refId": "B"}, {"datasource": "Prometheus", "expr": "max(memory_utilization{algorithm=\"ARAS\"})", "legendFormat": "ARAS", "refId": "C"}, {"datasource": "Prometheus", "expr": "max(memory_utilization{algorithm=\"CARBON\"})", "legendFormat": "CARBON", "refId": "D"}],
+      "title": " Memory Utilization (%)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["dark-data", "optimization", "decarbonization"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Dark Data Decarbonization Dashboard",
+  "uid": "dark-data-dashboard",
+  "version": 1,
+  "weekStart": ""
+}

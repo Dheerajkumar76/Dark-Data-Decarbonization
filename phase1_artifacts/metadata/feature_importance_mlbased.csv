@@ -1,0 +1,14 @@
+feature,importance
+activity_variance,0.27557305
+capacity_gb,0.21927218
+min_disk_usage_mb,0.1699855
+std_read_iops,0.102769405
+max_disk_usage_mb,0.072771184
+disk_type,0.037892956
+vm_cpu,0.03356497
+vm_memory_gb,0.016708042
+std_write_iops,0.016279591
+product_type,0.016203104
+max_read_iops,0.014420206
+max_write_iops,0.013277545
+user_type,0.011282316

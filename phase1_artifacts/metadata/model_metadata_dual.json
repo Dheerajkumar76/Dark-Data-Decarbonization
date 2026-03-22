@@ -1,0 +1,34 @@
+{
+  "training_date": "2025-11-30T16:27:40.036307",
+  "dataset_size": 16296,
+  "dark_volumes": 1147,
+  "dark_percentage": 7.03853706431026,
+  "splitting_strategy": "temporal_chronological",
+  "train_size": 13036,
+  "val_size": 1630,
+  "test_size": 1630,
+  "best_model_rulebased": "Random Forest",
+  "best_model_mlbased": "XGBoost",
+  "rule_performance": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0
+  },
+  "ml_performance": {
+    "accuracy": 0.9785276073619632,
+    "precision": 0.8842105263157894,
+    "recall": 0.7777777777777778,
+    "f1_score": 0.8275862068965517,
+    "roc_auc": 0.9578162262130725
+  },
+  "citations": {
+    "dataset": "Li et al. (2023) - An In-depth Comparative Analysis of Cloud Block Storage Workloads, ACM TOS",
+    "feature_extraction": "Kavalanekar et al. (2008) - IISWC, Busch et al. (2015) - ICPE",
+    "thresholds": "LBL (2024), Dell iDRAC (2017), Leung et al. (2008) - USENIX FAST",
+    "xgboost": "Chen & Guestrin (2016) - KDD",
+    "class_imbalance": "Brownlee (2020) - Machine Learning Mastery",
+    "temporal_split": "APXML (2025) - Time Series Train-Test Split Strategies"
+  }
+}

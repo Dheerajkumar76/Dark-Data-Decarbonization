@@ -1,0 +1,59 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files:
+  - /etc/prometheus/alerting_rules.yml
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Inference Service
+  - job_name: 'inference-service'
+    static_configs:
+      - targets: ['inference:8000']
+    metrics_path: /metrics
+
+  # PSO Optimizer
+  - job_name: 'pso-optimizer'
+    static_configs:
+      - targets: ['pso-optimizer:8001']
+    metrics_path: /metrics
+
+  # ACO Optimizer
+  - job_name: 'aco-optimizer'
+    static_configs:
+      - targets: ['aco-optimizer:8002']
+    metrics_path: /metrics
+
+  # ARAS Optimizer
+  - job_name: 'aras-optimizer'
+    static_configs:
+      - targets: ['aras-optimizer:8003']
+    metrics_path: /metrics
+
+  # Carbon Optimizer
+  - job_name: 'carbon-optimizer'
+    static_configs:
+      - targets: ['carbon-optimizer:8004']
+    metrics_path: /metrics
+
+  # Calculators Service
+  - job_name: 'calculators'
+    static_configs:
+      - targets: ['calculators:9090']
+    metrics_path: /metrics
+
+  # Dashboard
+  - job_name: 'dashboard'
+    static_configs:
+      - targets: ['dashboard:5000']
+    metrics_path: /metrics

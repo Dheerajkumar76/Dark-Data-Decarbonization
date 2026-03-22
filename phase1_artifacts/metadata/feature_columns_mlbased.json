@@ -1,0 +1,15 @@
+[
+  "capacity_gb",
+  "disk_type",
+  "vm_cpu",
+  "vm_memory_gb",
+  "product_type",
+  "user_type",
+  "std_read_iops",
+  "std_write_iops",
+  "activity_variance",
+  "max_disk_usage_mb",
+  "min_disk_usage_mb",
+  "max_read_iops",
+  "max_write_iops"
+]

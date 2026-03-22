@@ -1,0 +1,65 @@
+groups:
+  - name: dark-data-alerts
+    rules:
+      - alert: HighDarkDataDetected
+        expr: dark_data_detected_total > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High dark data detected"
+          description: "More than 1000 dark volumes detected - consider running optimization"
+
+      - alert: OptimizationFailed
+        expr: optimization_errors_total > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Optimization job failed"
+          description: "{{ $labels.algorithm }} optimization algorithm encountered errors"
+
+      - alert: HighCarbonIntensity
+        expr: carbon_intensity_gco2_kwh > 500
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High grid carbon intensity"
+          description: "Grid carbon intensity is above 500 gCO2/kWh - defer migrations to reduce carbon footprint"
+
+      - alert: InferenceLatencyHigh
+        expr: histogram_quantile(0.95, rate(inference_latency_seconds_bucket[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High inference latency"
+          description: "P95 inference latency exceeds 5 seconds"
+
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service is down"
+          description: "{{ $labels.job }} service is not responding"
+
+      - alert: LowModelAccuracy
+        expr: model_accuracy < 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low model accuracy detected"
+          description: "Model accuracy has dropped below 80%"
+
+      - alert: HighStorageWaste
+        expr: sum(storage_wasted_gb) > 10000
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "High storage waste"
+          description: "Total storage waste exceeds 10TB - optimization recommended"

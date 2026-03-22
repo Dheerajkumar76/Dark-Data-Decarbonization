@@ -1,0 +1,293 @@
+# CronJobs for periodic optimization runs
+# Run all optimizers every hour
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pso-optimization-job
+  namespace: dark-data
+spec:
+  schedule: "0 * * * *"  # Every hour
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: pso-job
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pso
+              image: dark-data/pso:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: DATA_DIR
+                  value: /app/data
+                - name: OUTPUT_DIR
+                  value: /app/output
+                - name: MODEL_TYPE
+                  value: "ml"
+              envFrom:
+                - configMapRef:
+                    name: dark-data-config
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+                  readOnly: true
+                - name: output
+                  mountPath: /app/output
+              resources:
+                requests:
+                  memory: "256Mi"
+                  cpu: "200m"
+                limits:
+                  memory: "512Mi"
+                  cpu: "1000m"
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: dark-data-pvc
+            - name: output
+              persistentVolumeClaim:
+                claimName: dark-data-output-pvc
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: aco-optimization-job
+  namespace: dark-data
+spec:
+  schedule: "10 * * * *"  # 10 minutes past every hour
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: aco-job
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: aco
+              image: dark-data/aco:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: DATA_DIR
+                  value: /app/data
+                - name: OUTPUT_DIR
+                  value: /app/output
+                - name: MODEL_TYPE
+                  value: "ml"
+              envFrom:
+                - configMapRef:
+                    name: dark-data-config
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+                  readOnly: true
+                - name: output
+                  mountPath: /app/output
+              resources:
+                requests:
+                  memory: "256Mi"
+                  cpu: "200m"
+                limits:
+                  memory: "512Mi"
+                  cpu: "1000m"
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: dark-data-pvc
+            - name: output
+              persistentVolumeClaim:
+                claimName: dark-data-output-pvc
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: aras-optimization-job
+  namespace: dark-data
+spec:
+  schedule: "20 * * * *"  # 20 minutes past every hour
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: aras-job
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: aras
+              image: dark-data/aras:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: DATA_DIR
+                  value: /app/data
+                - name: OUTPUT_DIR
+                  value: /app/output
+                - name: MODEL_TYPE
+                  value: "ml"
+              envFrom:
+                - configMapRef:
+                    name: dark-data-config
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+                  readOnly: true
+                - name: output
+                  mountPath: /app/output
+              resources:
+                requests:
+                  memory: "128Mi"
+                  cpu: "100m"
+                limits:
+                  memory: "256Mi"
+                  cpu: "500m"
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: dark-data-pvc
+            - name: output
+              persistentVolumeClaim:
+                claimName: dark-data-output-pvc
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: carbon-optimization-job
+  namespace: dark-data
+spec:
+  schedule: "30 * * * *"  # 30 minutes past every hour (when grid is typically cleaner)
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: carbon-job
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: carbon
+              image: dark-data/carbon:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: DATA_DIR
+                  value: /app/data
+                - name: OUTPUT_DIR
+                  value: /app/output
+                - name: MODEL_TYPE
+                  value: "ml"
+                - name: WATTTIME_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: watttime-credentials
+                      key: username
+                      optional: true
+                - name: WATTTIME_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: watttime-credentials
+                      key: password
+                      optional: true
+              envFrom:
+                - configMapRef:
+                    name: dark-data-config
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+                  readOnly: true
+                - name: output
+                  mountPath: /app/output
+              resources:
+                requests:
+                  memory: "128Mi"
+                  cpu: "100m"
+                limits:
+                  memory: "256Mi"
+                  cpu: "500m"
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: dark-data-pvc
+            - name: output
+              persistentVolumeClaim:
+                claimName: dark-data-output-pvc
+---
+# Carbon-aware scheduling: Run during low-carbon periods (night time)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: carbon-aware-migration-job
+  namespace: dark-data
+spec:
+  schedule: "0 2 * * *"  # 2 AM daily (typically low carbon intensity)
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: carbon-aware-migration
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: carbon
+              image: dark-data/carbon:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: DATA_DIR
+                  value: /app/data
+                - name: OUTPUT_DIR
+                  value: /app/output
+                - name: MODEL_TYPE
+                  value: "ml"
+                - name: EXECUTE_MIGRATION
+                  value: "true"  # Actually execute migrations during low-carbon periods
+                - name: WATTTIME_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: watttime-credentials
+                      key: username
+                      optional: true
+                - name: WATTTIME_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: watttime-credentials
+                      key: password
+                      optional: true
+              envFrom:
+                - configMapRef:
+                    name: dark-data-config
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+                  readOnly: true
+                - name: output
+                  mountPath: /app/output
+              resources:
+                requests:
+                  memory: "256Mi"
+                  cpu: "200m"
+                limits:
+                  memory: "512Mi"
+                  cpu: "1000m"
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: dark-data-pvc
+            - name: output
+              persistentVolumeClaim:
+                claimName: dark-data-output-pvc

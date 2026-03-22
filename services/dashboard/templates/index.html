@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Data Decarbonization Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h1 {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stat-card .label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-card .unit {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .chart-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            height: 300px;
+        }
+        
+        .chart-container-large {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: 450px;
+            min-width: 450px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            background: rgba(102, 126, 234, 0.2);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success { background: var(--success); }
+        .badge-warning { background: var(--warning); }
+        .badge-danger { background: var(--danger); }
+        .badge-primary { background: var(--primary); }
+        
+        .simulation-panel {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .volume-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .volume-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .volume-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+        
+        .recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .recommendation-card {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .recommendation-card .algo {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loader.active {
+            display: block;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🌍 Dark Data Decarbonization Dashboard</h1>
+        <div>
+            <span id="last-updated">Last updated: --</span>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Summary Stats -->
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+                <div class="label">Dark Volumes Detected</div>
+                <div class="value" id="dark-count">--</div>
+                <div class="unit">volumes</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Wasted Storage</div>
+                <div class="value" id="wasted-storage">--</div>
+                <div class="unit">GB</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">ML Model Accuracy</div>
+                <div class="value" id="ml-accuracy">--</div>
+                <div class="unit">%</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Rule Model Accuracy</div>
+                <div class="value" id="rule-accuracy">--</div>
+                <div class="unit">%</div>
+            </div>
+        </div>
+        
+        <!-- Algorithm Comparison -->
+        <div class="section">
+            <h2>📊 Algorithm Comparison</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <canvas id="energy-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="cost-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="carbon-chart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Radar Chart - Larger for better visibility -->
+            <h3 style="margin-top: 1.5rem; margin-bottom: 1rem;">🎯 Algorithm Performance Comparison (Normalized %)</h3>
+            <div style="display: flex; justify-content: center;">
+                <div class="chart-container-large">
+                    <canvas id="score-chart"></canvas>
+                </div>
+            </div>
+            
+            <table id="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Energy Saved (kWh/yr)</th>
+                        <th>Cost Saved (USD/yr)</th>
+                        <th>CO₂ Saved (kg/yr)</th>
+                        <th>Storage (GB)</th>
+                        <th>Score</th>
+                        <th>Time (s)</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <!-- Recommendations -->
+        <div class="section">
+            <h2>🎯 Recommendations</h2>
+            <div class="recommendations" id="recommendations"></div>
+        </div>
+        
+        <!-- Simulation Panel -->
+        <div class="section">
+            <h2>🔬 Dark Data Removal Simulation</h2>
+            <div class="simulation-panel">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                    <div>
+                        <strong>Simulated Removals:</strong> 
+                        <span id="sim-removed">0</span> volumes
+                    </div>
+                    <div>
+                        <strong>Energy Saved:</strong> 
+                        <span id="sim-energy">0</span> kWh/year
+                    </div>
+                    <div>
+                        <strong>Cost Saved:</strong> 
+                        $<span id="sim-cost">0</span>/year
+                    </div>
+                    <div>
+                        <strong>CO₂ Reduced:</strong> 
+                        <span id="sim-carbon">0</span> kg/year
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-primary" onclick="simulateSelected('decommission')">
+                        Decommission Selected
+                    </button>
+                    <button class="btn btn-success" onclick="simulateSelected('archive')">
+                        Archive Selected
+                    </button>
+                    <button class="btn btn-danger" onclick="resetSimulation()">
+                        Reset Simulation
+                    </button>
+                </div>
+            </div>
+            
+            <div class="volume-list" id="volume-list">
+                <div class="loader" id="loader">Loading volumes...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // API base URL
+        const API_BASE = '/api';
+        
+        // Charts
+        let energyChart, costChart, carbonChart, scoreChart;
+        
+        // Initialize dashboard
+        async function init() {
+            await loadSummary();
+            await loadComparison();
+            await loadRecommendations();
+            await loadVolumes();
+            
+            document.getElementById('last-updated').textContent = 
+                'Last updated: ' + new Date().toLocaleTimeString();
+        }
+        
+        // Load summary stats
+        async function loadSummary() {
+            try {
+                const response = await fetch(`${API_BASE}/summary`);
+                const data = await response.json();
+                
+                document.getElementById('dark-count').textContent = 
+                    data.dark_volumes_count.toLocaleString();
+                document.getElementById('wasted-storage').textContent = 
+                    data.wasted_capacity_gb.toFixed(1);
+                document.getElementById('ml-accuracy').textContent = 
+                    (data.model_accuracy.ml * 100).toFixed(2);
+                document.getElementById('rule-accuracy').textContent = 
+                    (data.model_accuracy.rule * 100).toFixed(2);
+                
+                // Update simulation stats
+                const sim = data.simulation;
+                document.getElementById('sim-removed').textContent = sim.total_removed;
+                document.getElementById('sim-energy').textContent = sim.energy_saved.toFixed(1);
+                document.getElementById('sim-cost').textContent = sim.cost_saved.toFixed(2);
+                document.getElementById('sim-carbon').textContent = sim.carbon_saved.toFixed(1);
+                
+            } catch (error) {
+                console.error('Error loading summary:', error);
+            }
+        }
+        
+        // Load algorithm comparison
+        async function loadComparison() {
+            try {
+                const response = await fetch(`${API_BASE}/comparison`);
+                const data = await response.json();
+                
+                // Badge colors matching chart colors
+                const badgeColors = {
+                    'PSO': 'background: #E02F44',
+                    'ACO': 'background: #FF9830',
+                    'ARAS': 'background: #3274D9',
+                    'CARBON': 'background: #73BF69'
+                };
+                
+                // Update table
+                const tbody = document.querySelector('#comparison-table tbody');
+                tbody.innerHTML = data.map(algo => `
+                    <tr>
+                        <td><span class="badge" style="${badgeColors[algo.algorithm] || 'background: #667eea'}">${algo.algorithm}</span></td>
+                        <td>${algo.energy_saved_kwh.toFixed(1)}</td>
+                        <td>$${algo.cost_saved_usd.toFixed(2)}</td>
+                        <td>${algo.carbon_saved_kg.toFixed(1)}</td>
+                        <td>${algo.storage_saved_gb.toFixed(1)}</td>
+                        <td>${(algo.optimization_score * 100).toFixed(1)}%</td>
+                        <td>${algo.execution_time.toFixed(2)}</td>
+                    </tr>
+                `).join('');
+                
+                // Update charts
+                updateCharts(data);
+                
+            } catch (error) {
+                console.error('Error loading comparison:', error);
+            }
+        }
+        
+        // Update charts
+        function updateCharts(data) {
+            const labels = data.map(d => d.algorithm);
+            // Consistent colors: PSO=Red, ACO=Orange, ARAS=Blue, CARBON=Green
+            const colorMap = {
+                'PSO': '#E02F44',
+                'ACO': '#FF9830', 
+                'ARAS': '#3274D9',
+                'CARBON': '#73BF69'
+            };
+            const colors = labels.map(l => colorMap[l] || '#667eea');
+            
+            // Energy Chart
+            if (energyChart) energyChart.destroy();
+            energyChart = new Chart(document.getElementById('energy-chart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Energy Saved (kWh/year)',
+                        data: data.map(d => d.energy_saved_kwh),
+                        backgroundColor: colors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#fff' } } },
+                    scales: {
+                        y: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                    }
+                }
+            });
+            
+            // Cost Chart
+            if (costChart) costChart.destroy();
+            costChart = new Chart(document.getElementById('cost-chart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cost Saved (USD/year)',
+                        data: data.map(d => d.cost_saved_usd),
+                        backgroundColor: colors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#fff' } } },
+                    scales: {
+                        y: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                    }
+                }
+            });
+            
+            // Carbon Chart
+            if (carbonChart) carbonChart.destroy();
+            carbonChart = new Chart(document.getElementById('carbon-chart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'CO₂ Saved (kg/year)',
+                        data: data.map(d => d.carbon_saved_kg),
+                        backgroundColor: colors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#fff' } } },
+                    scales: {
+                        y: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                    }
+                }
+            });
+            
+            // Score Chart (Radar) - Normalize all values to 0-100% based on max in each category
+            if (scoreChart) scoreChart.destroy();
+            
+            // Find max values for each metric to normalize to percentage
+            const maxEnergy = Math.max(...data.map(d => d.energy_saved_kwh || 0));
+            const maxCost = Math.max(...data.map(d => d.cost_saved_usd || 0));
+            const maxCarbon = Math.max(...data.map(d => d.carbon_saved_kg || 0));
+            const maxStorage = Math.max(...data.map(d => d.storage_saved_gb || 0));
+            
+            scoreChart = new Chart(document.getElementById('score-chart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Energy', 'Cost', 'Carbon', 'Storage', 'Score'],
+                    datasets: data.map((d, i) => ({
+                        label: d.algorithm,
+                        data: [
+                            maxEnergy > 0 ? (d.energy_saved_kwh / maxEnergy) * 100 : 0,
+                            maxCost > 0 ? (d.cost_saved_usd / maxCost) * 100 : 0,
+                            maxCarbon > 0 ? (d.carbon_saved_kg / maxCarbon) * 100 : 0,
+                            maxStorage > 0 ? (d.storage_saved_gb / maxStorage) * 100 : 0,
+                            (d.optimization_score || 0) * 100
+                        ],
+                        borderColor: colors[i],
+                        backgroundColor: colors[i] + '40',
+                        borderWidth: 2
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { 
+                            position: 'top',
+                            labels: { color: '#fff', usePointStyle: true } 
+                        } 
+                    },
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: { 
+                                color: '#fff',
+                                stepSize: 20,
+                                backdropColor: 'transparent'
+                            },
+                            grid: { color: 'rgba(255,255,255,0.2)' },
+                            pointLabels: { color: '#fff', font: { size: 12 } },
+                            angleLines: { color: 'rgba(255,255,255,0.2)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Load recommendations
+        async function loadRecommendations() {
+            try {
+                const response = await fetch(`${API_BASE}/recommendations`);
+                const data = await response.json();
+                
+                const container = document.getElementById('recommendations');
+                container.innerHTML = `
+                    <div class="recommendation-card">
+                        <div class="label">Best for Energy</div>
+                        <div class="algo">${data.best_for_energy?.algorithm || 'N/A'}</div>
+                        <div class="unit">${data.best_for_energy?.savings?.toFixed(1) || 0} kWh/yr</div>
+                    </div>
+                    <div class="recommendation-card">
+                        <div class="label">Best for Cost</div>
+                        <div class="algo">${data.best_for_cost?.algorithm || 'N/A'}</div>
+                        <div class="unit">$${data.best_for_cost?.savings?.toFixed(2) || 0}/yr</div>
+                    </div>
+                    <div class="recommendation-card">
+                        <div class="label">Best for Carbon</div>
+                        <div class="algo">${data.best_for_carbon?.algorithm || 'N/A'}</div>
+                        <div class="unit">${data.best_for_carbon?.savings?.toFixed(1) || 0} kg CO₂/yr</div>
+                    </div>
+                    <div class="recommendation-card" style="border-color: #667eea; background: rgba(102,126,234,0.1);">
+                        <div class="label">Best Overall</div>
+                        <div class="algo" style="color: #667eea;">${data.best_overall?.algorithm || 'N/A'}</div>
+                        <div class="unit">${((data.best_overall?.score || 0) * 100).toFixed(1)}% score</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading recommendations:', error);
+            }
+        }
+        
+        // Load volumes for simulation
+        async function loadVolumes() {
+            const loader = document.getElementById('loader');
+            const container = document.getElementById('volume-list');
+            loader.classList.add('active');
+            container.innerHTML = '<div class="loader active" id="loader">Loading volumes...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/dark-volumes?limit=50`);
+                const data = await response.json();
+                
+                if (!data.volumes || data.volumes.length === 0) {
+                    container.innerHTML = '<div style="padding: 1rem; text-align: center;">No dark volumes found. Run optimization algorithms first.</div>';
+                    return;
+                }
+                
+                container.innerHTML = data.volumes.map((v, i) => {
+                    const volumeId = v.disk_id || `vol_${i}`;
+                    const capacity = v.capacity_gb || 50;
+                    const utilization = v.utilization_pct || 0;
+                    return `
+                    <div class="volume-item">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
+                            <input type="checkbox" class="checkbox" value="${volumeId}">
+                            <span style="font-family: monospace; font-size: 0.85rem;">${volumeId}</span>
+                        </label>
+                        <span style="min-width: 80px;">${capacity.toFixed(1)} GB</span>
+                        <span style="min-width: 80px; color: ${utilization < 10 ? '#ef4444' : '#10b981'};">${utilization.toFixed(1)}% used</span>
+                    </div>
+                `}).join('');
+                
+            } catch (error) {
+                console.error('Error loading volumes:', error);
+                container.innerHTML = '<div style="padding: 1rem; color: #ef4444;">Error loading volumes. Check if dashboard service is running.</div>';
+            }
+        }
+        
+        // Simulate removal
+        async function simulateSelected(action) {
+            const checkboxes = document.querySelectorAll('.checkbox:checked');
+            const volumeIds = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (volumeIds.length === 0) {
+                alert('Please select volumes to simulate removal');
+                return;
+            }
+            
+            // Show loading state
+            const buttons = document.querySelectorAll('.simulation-panel .btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/simulate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ volume_ids: volumeIds, action: action })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Simulation error: ' + data.error);
+                    return;
+                }
+                
+                // Update simulation stats
+                const sim = data.cumulative;
+                document.getElementById('sim-removed').textContent = sim.total_removed;
+                document.getElementById('sim-energy').textContent = sim.energy_saved.toFixed(1);
+                document.getElementById('sim-cost').textContent = sim.cost_saved.toFixed(2);
+                document.getElementById('sim-carbon').textContent = sim.carbon_saved.toFixed(1);
+                
+                // Show success message
+                const removedCount = data.removed_count || 0;
+                if (removedCount > 0) {
+                    // Flash the simulation panel
+                    const panel = document.querySelector('.simulation-panel');
+                    panel.style.background = 'rgba(16, 185, 129, 0.3)';
+                    setTimeout(() => panel.style.background = 'rgba(102, 126, 234, 0.1)', 1000);
+                }
+                
+                // Reload volumes
+                await loadVolumes();
+                
+            } catch (error) {
+                console.error('Error simulating removal:', error);
+                alert('Error simulating removal. Check console for details.');
+            } finally {
+                buttons.forEach(btn => btn.disabled = false);
+            }
+        }
+        
+        // Reset simulation
+        async function resetSimulation() {
+            try {
+                await fetch(`${API_BASE}/simulate/reset`, { method: 'POST' });
+                await loadSummary();
+                await loadVolumes();
+            } catch (error) {
+                console.error('Error resetting simulation:', error);
+            }
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(init, 30000);
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

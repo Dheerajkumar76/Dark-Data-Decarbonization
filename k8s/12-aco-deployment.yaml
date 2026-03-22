@@ -1,0 +1,74 @@
+# ACO Optimizer Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aco-optimizer
+  namespace: dark-data
+  labels:
+    app: aco-optimizer
+    algorithm: aco
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aco-optimizer
+  template:
+    metadata:
+      labels:
+        app: aco-optimizer
+        algorithm: aco
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8002"
+    spec:
+      containers:
+        - name: aco
+          image: dark-data/aco:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 8002
+          env:
+            - name: DATA_DIR
+              value: /app/data
+            - name: OUTPUT_DIR
+              value: /app/output
+            - name: METRICS_PORT
+              value: "8002"
+          envFrom:
+            - configMapRef:
+                name: dark-data-config
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+              readOnly: true
+            - name: output
+              mountPath: /app/output
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "1000m"
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: dark-data-pvc
+        - name: output
+          persistentVolumeClaim:
+            claimName: dark-data-output-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aco-optimizer
+  namespace: dark-data
+spec:
+  type: ClusterIP
+  ports:
+    - name: metrics
+      port: 8002
+      targetPort: 8002
+  selector:
+    app: aco-optimizer

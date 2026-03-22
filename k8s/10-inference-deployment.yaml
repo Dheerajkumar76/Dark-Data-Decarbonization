@@ -1,0 +1,101 @@
+# Inference Service Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference-service
+  namespace: dark-data
+  labels:
+    app: inference-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inference-service
+  template:
+    metadata:
+      labels:
+        app: inference-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+    spec:
+      containers:
+        - name: inference
+          image: dark-data/inference:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 8000
+          env:
+            - name: MODELS_DIR
+              value: /app/models
+            - name: DATA_DIR
+              value: /app/data
+            - name: OUTPUT_DIR
+              value: /app/output
+            - name: PORT
+              value: "8080"
+            - name: METRICS_PORT
+              value: "8000"
+          envFrom:
+            - configMapRef:
+                name: dark-data-config
+          volumeMounts:
+            - name: models
+              mountPath: /app/models
+              readOnly: true
+            - name: data
+              mountPath: /app/data
+              readOnly: true
+            - name: output
+              mountPath: /app/output
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: dark-data-models-pvc
+        - name: data
+          persistentVolumeClaim:
+            claimName: dark-data-pvc
+        - name: output
+          persistentVolumeClaim:
+            claimName: dark-data-output-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference-service
+  namespace: dark-data
+  labels:
+    app: inference-service
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+    - name: metrics
+      port: 8000
+      targetPort: 8000
+  selector:
+    app: inference-service
